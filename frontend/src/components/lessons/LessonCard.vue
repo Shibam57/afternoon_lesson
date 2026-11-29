@@ -1,39 +1,15 @@
 <script setup>
-import { computed, onUnmounted, ref, watch } from 'vue'
-import { getImageUrl } from '../../utils/imageUrl.js'
+import { computed, onUnmounted, ref } from 'vue'
 import { useCart } from '../../composables/useCart.js'
 import EnrolmentInfo from './EnrolmentInfo.vue'
+import LessonPhoto from './LessonPhoto.vue'
 import AppIcon from '../layout/AppIcon.vue'
 
 const props = defineProps({ lesson: { type: Object, required: true } })
-const imageFailed = ref(false)
 const justAdded = ref(false)
 let resetTimer
 const { addToCart, getAvailableSpaces } = useCart()
 const available = computed(() => getAvailableSpaces(props.lesson))
-const palette = computed(() => {
-  const colors = [
-    'from-violet-200 via-purple-100 to-indigo-100',
-    'from-sky-200 via-cyan-100 to-teal-100',
-    'from-orange-200 via-amber-100 to-yellow-100',
-    'from-pink-200 via-rose-100 to-purple-100',
-    'from-emerald-200 via-green-100 to-lime-100',
-  ]
-  const seed = String(props.lesson._id ?? props.lesson.topic ?? '')
-  const hash = Array.from(seed).reduce((acc, char) => acc + char.charCodeAt(0), 0)
-  return colors[hash % colors.length]
-})
-const emoji = computed(() => {
-  const subject = String(props.lesson.topic || '').toLowerCase()
-  if (/math|number|algebra/.test(subject)) return '📐'
-  if (/science|chemistry|physics/.test(subject)) return '🧪'
-  if (/art|draw|paint|craft/.test(subject)) return '🎨'
-  if (/music|sing|dance/.test(subject)) return '🎵'
-  if (/sport|football|basket|swim/.test(subject)) return '🏀'
-  if (/code|comput|robot|tech/.test(subject)) return '🤖'
-  if (/language|english|read|book/.test(subject)) return '📚'
-  return '🌟'
-})
 const handleAdd = () => {
   if (available.value <= 0) return
   addToCart(props.lesson)
@@ -41,7 +17,6 @@ const handleAdd = () => {
   clearTimeout(resetTimer)
   resetTimer = setTimeout(() => { justAdded.value = false }, 1700)
 }
-watch(() => props.lesson.image, () => { imageFailed.value = false })
 onUnmounted(() => clearTimeout(resetTimer))
 </script>
 
@@ -55,32 +30,10 @@ onUnmounted(() => clearTimeout(resetTimer))
     "
   >
     <div class="relative h-48 overflow-hidden sm:h-52">
-      <img
-        v-if="lesson.image && !imageFailed"
-        :src="getImageUrl(lesson.image)"
-        :alt="lesson.topic"
-        loading="lazy"
-        class="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
-        @error="imageFailed = true"
+      <LessonPhoto
+        :image="lesson.image"
+        :alt="`${lesson.topic} lesson photo`"
       />
-      <div
-        v-else
-        class="relative flex h-full items-center justify-center overflow-hidden bg-gradient-to-br"
-        :class="palette"
-        role="img"
-        :aria-label="`${lesson.topic} illustration`"
-      >
-        <div class="absolute -left-7 -top-10 h-32 w-32 rounded-full bg-white/30">
-        </div>
-        <div class="absolute -bottom-16 -right-4 h-44 w-44 rounded-full border-[20px] border-white/25">
-        </div>
-        <span
-          class="relative text-[75px] drop-shadow-xl transition-transform duration-500 group-hover:rotate-6 group-hover:scale-110"
-          aria-hidden="true"
-        >
-          {{ emoji }}
-        </span>
-      </div>
       <div
         class="
           absolute left-4 top-4 inline-flex items-center gap-1.5 rounded-full bg-white/95 px-3 py-1.5

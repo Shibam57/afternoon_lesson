@@ -7,6 +7,8 @@ import SortControls from '../../components/lessons/SortControls.vue'
 import SearchBar from '../../components/lessons/SearchBar.vue'
 import TeacherFilter from '../../components/lessons/TeacherFilter.vue'
 import AppIcon from '../../components/layout/AppIcon.vue'
+import LessonPhoto from '../../components/lessons/LessonPhoto.vue'
+import { getImageUrl } from '../../utils/imageUrl.js'
 
 const { lessons, loading, error, findLessons, loadLessons } = useLessons()
 const sortBy = ref('topic')
@@ -55,6 +57,7 @@ const sortedLessons = computed(() => {
   })
 })
 const availableSpaces = computed(() => lessons.value.reduce((total, lesson) => total + Math.max(0, Number(lesson.space) || 0), 0))
+const photoLessons = computed(() => lessons.value.filter((lesson) => getImageUrl(lesson.image)).slice(0, 3))
 </script>
 
 <template>
@@ -77,7 +80,10 @@ const availableSpaces = computed(() => lessons.value.reduce((total, lesson) => t
         class="pointer-events-none absolute left-[53%] top-[-35px] h-32 w-32 rounded-full border-[22px] border-white/5"
       >
       </div>
-      <div class="relative grid items-center gap-9 lg:grid-cols-[1.1fr_.9fr]">
+      <div
+        class="relative grid items-center gap-9"
+        :class="photoLessons.length ? 'lg:grid-cols-[1.1fr_.9fr]' : ''"
+      >
         <div class="motion-safe:transition-all motion-safe:duration-700 relative z-10 max-w-[620px]">
           <div
             class="
@@ -123,73 +129,34 @@ const availableSpaces = computed(() => lessons.value.reduce((total, lesson) => t
           </div>
         </div>
         <div
-          class="motion-safe:transition-all motion-safe:duration-1000 relative hidden h-[304px] sm:block lg:h-[340px]"
-          aria-hidden="true"
+          v-if="photoLessons.length"
+          class="relative hidden h-[304px] sm:block lg:h-[340px]"
         >
           <div
-            class="
-              absolute left-1/2 top-1/2 h-[268px] w-[268px] -translate-x-1/2 -translate-y-1/2 rounded-full
-              bg-white/10 ring-[32px] ring-white/[.035] lg:h-[330px] lg:w-[330px]
-            "
-          >
-          </div>
+            class="absolute left-1/2 top-1/2 h-[268px] w-[268px] -translate-x-1/2 -translate-y-1/2 rounded-full bg-white/10 ring-[32px] ring-white/[.035] lg:h-[330px] lg:w-[330px]"
+            aria-hidden="true"
+          ></div>
           <div
-            class="
-              motion-safe:animate-bounce motion-safe:[animation-duration:5s] absolute left-[20%] top-[5%] flex h-[145px]
-              w-[145px] -rotate-12 flex-col items-center justify-center rounded-[30px] border-[5px]
-              border-white/90 bg-[#ffdb9c] text-[#765330] shadow-[0_25px_65px_rgba(0,0,0,.2)] lg:left-[16%]
-              lg:top-[5%]
-            "
+            v-for="(lesson, index) in photoLessons"
+            :key="lesson._id"
+            class="absolute flex h-[164px] w-[165px] flex-col overflow-hidden rounded-[25px] border-4 border-white shadow-[0_25px_65px_rgba(0,0,0,.25)] transition-transform duration-300 hover:z-10 hover:scale-105 lg:h-[190px] lg:w-[195px]"
+            :class="[
+              index === 0 ? 'left-[11%] top-[8%] -rotate-12' : '',
+              index === 1 ? 'right-[7%] top-[1%] rotate-12' : '',
+              index === 2 ? 'bottom-[0%] left-[33%] rotate-6' : '',
+            ]"
           >
-            <span class="text-6xl">
-              🎨
-            </span>
-            <span class="mt-2 font-sans tracking-tight text-sm font-extrabold">
-              Imagine
-            </span>
-          </div>
-          <div
-            class="
-              motion-safe:animate-bounce motion-safe:[animation-duration:6s] motion-safe:[animation-delay:800ms]
-              absolute right-[9%] top-[2%] flex h-[154px] w-[154px] rotate-12 flex-col items-center
-              justify-center rounded-[30px] border-[5px] border-white/90 bg-[#bdf0e9] text-[#227e75]
-              shadow-[0_25px_65px_rgba(0,0,0,.2)] lg:right-[8%]
-            "
-          >
-            <span class="text-6xl">
-              🧪
-            </span>
-            <span class="mt-2 font-sans tracking-tight text-sm font-extrabold">
-              Explore
-            </span>
-          </div>
-          <div
-            class="
-              motion-safe:animate-bounce motion-safe:[animation-duration:5s] absolute bottom-[-2%] left-[35%] flex
-              h-[160px] w-[160px] rotate-6 flex-col items-center justify-center rounded-[30px] border-[5px]
-              border-white/90 bg-[#e3d0ff] text-[#7e55b4] shadow-[0_25px_65px_rgba(0,0,0,.2)]
-            "
-          >
-            <span class="text-6xl">
-              🚀
-            </span>
-            <span class="mt-2 font-sans tracking-tight text-sm font-extrabold">
-              Grow
-            </span>
-          </div>
-          <div class="absolute right-[1%] top-[57%] rounded-2xl bg-white px-4 py-3 text-[#342766] shadow-xl">
-            <div class="flex items-center gap-2">
-              <span class="text-lg">
-                ✨
-              </span>
-              <span class="font-sans tracking-tight text-xs font-extrabold">
-                Curiosity lives here!
-              </span>
+            <div class="min-h-0 flex-1 overflow-hidden bg-slate-100">
+              <LessonPhoto
+                :image="lesson.image"
+                :alt="`${lesson.topic} lesson photo`"
+                :loading="index === 0 ? 'eager' : 'lazy'"
+              />
+            </div>
+            <div class="truncate bg-white px-3 py-2 text-center text-xs font-extrabold text-slate-800">
+              {{ lesson.topic }}
             </div>
           </div>
-          <span class="absolute left-[2%] top-[57%] text-5xl text-[#ffd99c]">
-            ✳
-          </span>
         </div>
       </div>
     </div>

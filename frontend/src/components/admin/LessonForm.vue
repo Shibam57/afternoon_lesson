@@ -1,6 +1,7 @@
 <script setup>
 import { ref } from 'vue'
 import AppIcon from '../layout/AppIcon.vue'
+import LessonPhoto from '../lessons/LessonPhoto.vue'
 
 const props = defineProps({
   lesson: { type: Object, default: null },
@@ -165,10 +166,18 @@ const submitLesson = () => {
           {{ fileError }}
         </p>
       </div>
-      <p v-else class="flex items-center gap-2 text-xs font-medium text-slate-500 sm:col-span-2">
-        <AppIcon name="image" :size="16" />
-        The current lesson image will be kept.
-      </p>
+      <div v-else class="sm:col-span-2">
+        <p class="mb-3 flex items-center gap-2 text-xs font-medium text-slate-500">
+          <AppIcon name="image" :size="16" />
+          Current lesson photo from the backend (kept when editing)
+        </p>
+        <div class="h-40 w-full max-w-[260px] overflow-hidden rounded-xl border border-slate-200">
+          <LessonPhoto
+            :image="lesson?.image"
+            :alt="`${lesson?.topic || 'Lesson'} photo`"
+          />
+        </div>
+      </div>
     </div>
     <div class="mt-6 flex flex-wrap gap-3 border-t border-slate-100 pt-5">
       <button
