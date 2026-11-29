@@ -1,0 +1,31 @@
+{
+  "name": "cst3144-backend-mongoose",
+  "version": "1.0.0",
+  "description": "CST3144 after-school API using Mongoose with unchanged Express router connections",
+  "main": "index.js",
+  "type": "commonjs",
+  "scripts": {
+    "start": "node index.js",
+    "dev": "nodemon index.js",
+    "create-admin": "node scripts/createAdmin.js",
+    "check": "node --check index.js && node --check app.js && node --check db/mongoDB.js && node --check db/objectId.js && node --check controllers/adminController.js && node --check controllers/enrolmentController.js && node --check controllers/lessonController.js && node --check controllers/orderController.js && node --check controllers/searchController.js && node --check controllers/teacherController.js && node --check models/Admin.js && node --check models/Lesson.js && node --check models/Order.js && node --check models/Teacher.js && node --check scripts/createAdmin.js",
+    "test:contracts": "node --test tests/routeContracts.test.js"
+  },
+  "license": "ISC",
+  "engines": {
+    "node": ">=20.19.0"
+  },
+  "dependencies": {
+    "bcrypt": "^6.0.0",
+    "cookie-parser": "^1.4.7",
+    "cors": "^2.8.6",
+    "dotenv": "^18.0.10",
+    "express": "^5.3.0",
+    "jsonwebtoken": "^9.0.3",
+    "mongoose": "^9.12.3",
+    "multer": "^2.5.0"
+  },
+  "devDependencies": {
+    "nodemon": "^3.1.11"
+  }
+}
