@@ -1,10 +1,11 @@
 <script setup>
-import { computed } from 'vue'
+import { computed, ref } from 'vue'
 import { useCart } from '../../composables/useCart.js'
-import LessonPhoto from '../lessons/LessonPhoto.vue'
+import { getImageUrl } from '../../utils/imageUrl.js'
 import AppIcon from '../layout/AppIcon.vue'
 const props = defineProps({ item: { type: Object, required: true }, disabled: { type: Boolean, default: false } })
 const { addToCart, removeFromCart, getAvailableSpaces } = useCart()
+const imageFailed = ref(false)
 const canAdd = computed(() => getAvailableSpaces(props.item.lesson) > 0)
 </script>
 
@@ -22,10 +23,16 @@ const canAdd = computed(() => getAvailableSpaces(props.item.lesson) > 0)
           bg-gradient-to-br from-violet-100 to-orange-100 sm:h-28 sm:w-28
         "
       >
-        <LessonPhoto
-          :image="item.lesson.image"
-          :alt="`${item.lesson.topic} lesson photo`"
+        <img
+          v-if="item.lesson.image && !imageFailed"
+          :src="getImageUrl(item.lesson.image)"
+          :alt="item.lesson.topic"
+          class="h-full w-full object-cover"
+          @error="imageFailed = true"
         />
+        <span v-else aria-hidden="true" class="text-4xl">
+          📚
+        </span>
       </div>
       <div class="min-w-0 flex-1">
         <p class="mb-1 text-[10px] font-extrabold uppercase tracking-[.12em] text-violet-600">

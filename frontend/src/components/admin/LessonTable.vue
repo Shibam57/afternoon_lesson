@@ -1,5 +1,5 @@
 <script setup>
-import LessonPhoto from '../lessons/LessonPhoto.vue'
+import { getImageUrl } from '../../utils/imageUrl.js'
 import AppIcon from '../layout/AppIcon.vue'
 defineProps({ lessons: { type: Array, default: () => [] } })
 const emit = defineEmits(['edit'])
@@ -45,11 +45,13 @@ const emit = defineEmits(['edit'])
             <div
               class="flex h-12 w-14 items-center justify-center overflow-hidden rounded-xl bg-violet-50 text-violet-600"
             >
-              <LessonPhoto
-                :image="lesson.image"
-                :alt="`${lesson.topic} lesson photo`"
-                compact
+              <img
+                v-if="lesson.image"
+                :src="getImageUrl(lesson.image)"
+                :alt="lesson.topic"
+                class="h-full w-full object-cover"
               />
+              <AppIcon v-else name="image" :size="20" />
             </div>
           </td>
           <td class="font-bold! text-slate-900!">
