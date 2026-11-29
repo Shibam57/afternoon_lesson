@@ -130,7 +130,7 @@ const photoLessons = computed(() => lessons.value.filter((lesson) => getImageUrl
         </div>
         <div
           v-if="photoLessons.length"
-          class="relative hidden h-[304px] sm:block lg:h-[340px]"
+          class="relative hidden h-[304px] sm:block lg:h-[340px]" 
         >
           <div
             class="absolute left-1/2 top-1/2 h-[268px] w-[268px] -translate-x-1/2 -translate-y-1/2 rounded-full bg-white/10 ring-[32px] ring-white/[.035] lg:h-[330px] lg:w-[330px]"
